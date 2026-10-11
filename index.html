@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stationary - Dynamic Repeating Rows</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            font-family: sans-serif;
+            user-select: none;
+        }
+
+        /* Control UI panel */
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffffff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .controls select, .controls input[type="range"], .controls input[type="color"] {
+            padding: 3px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            height: 24px;
+        }
+
+        .controls input[type="color"] {
+            width: 35px;
+            cursor: pointer;
+        }
+
+        .controls button {
+            padding: 8px 10px;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            height: fit-content;
+            align-self: flex-end;
+            font-size: 11px;
+        }
+
+        .controls button:hover {
+            background-color: #004fb3;
+        }
+
+        /* The printable page container with a strict 10mm inner margin */
+        .page {
+            width: 210mm;
+            height: 297mm;
+            margin: 80px auto 20px auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            padding: 10mm;
+        }
+
+        .split-pane {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .split-horizontal {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .pane {
+            width: 100%;
+            height: calc(50% - 1mm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pane-divider {
+            width: 100%;
+            height: 2px;
+            background-color: #333;
+            margin: 1mm 0;
+            z-index: 10;
+        }
+
+        /* Draggable & Expandable Segment Row */
+        .draggable-segment-row {
+            position: absolute;
+            cursor: move;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 18px 4px 4px;
+            border: 1px dashed #0066cc;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .draggable-segment-row:hover {
+            border-color: #ff0000;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        /* Resize / Multiply Handle */
+        .resize-handle {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 14px;
+            height: 100%;
+            background-color: rgba(0, 102, 204, 0.2);
+            cursor: ew-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: #0066cc;
+            font-weight: bold;
+        }
+
+        .resize-handle:hover {
+            background-color: rgba(0, 102, 204, 0.5);
+            color: #fff;
+        }
+
+        /* Individual 7-Segment Block */
+        .segment-block {
+            width: 24px;
+            height: 44px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-rows: 4px 16px 4px 16px 4px;
+            grid-template-columns: 4px 16px 4px;
+            padding: 1px;
+            flex-shrink: 0;
+        }
+
+        .seg-h { background: var(--seg-color, #666); grid-column: 2; grid-row: 1; }
+        .seg-v1 { background: var(--seg-color, #666); grid-column: 1; grid-row: 2; }
+        .seg-v2 { background: var(--seg-color, #666); grid-column: 3; grid-row: 2; }
+        .seg-m { background: var(--seg-color, #666); grid-column: 2; grid-row: 3; }
+        .seg-v3 { background: var(--seg-color, #666); grid-column: 1; grid-row: 4; }
+        .seg-v4 { background: var(--seg-color, #666); grid-column: 3; grid-row: 4; }
+        .seg-b { background: var(--seg-color, #666); grid-column: 2; grid-row: 5; }
+
+        /* Strict single-page print enforcement */
+        @media print {
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                padding: 0;
+                background-color: #ffffff;
+            }
+            .controls {
+                display: none !important;
+            }
+            .page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                padding: 10mm !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .draggable-segment-row {
+                border-color: transparent !important;
+                background: transparent !important;
+            }
+            .resize-handle {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Control Panel -->
+    <div class="controls">
+        <div class="control-group">
+            <label for="layoutMode">Layout</label>
+            <select id="layoutMode" onchange="updateStationary()">
+                <option value="full">Single Full Page</option>
+                <option value="split">Split Window (Half & Half)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="patternTop">Top / Main Style</label>
+            <select id="patternTop" onchange="updateStationary()">
+                <option value="checkered" selected>Checkered Pattern</option>
+                <option value="grid10mm">10mm Grid</option>
+                <option value="grid1mm">1mm Grid</option>
+                <option value="isometric">Isometric Grid</option>
+                <option value="handwriting">Handwriting Lined</option>
+            </select>
+        </div>
+
+        <div class="control-group" id="bottomPatternGroup" style="display:none;">
+            <label for="patternBottom">Bottom Style</label>
+            <select id="patternBottom" onchange="updateStationary()">
+                <option value="grid10mm" selected>10mm Grid</option>
+                <option value="grid1mm">1mm Grid</option>
+                <option value="isometric">Isometric Grid</option>
+                <option value="checkered">Checkered Pattern</option>
+                <option value="handwriting">Handwriting Lined</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="lineThickness">Thickness (<span id="thicknessVal">0.5</span>px)</label>
+            <input type="range" id="lineThickness" min="0.2" max="2" step="0.1" value="0.5" oninput="updateStationary()">
+        </div>
+
+        <div class="control-group">
+            <label for="lineOpacity">Opacity (<span id="opacityVal">40</span>%)</label>
+            <input type="range" id="lineOpacity" min="10" max="100" step="5" value="40" oninput="updateStationary()">
+        </div>
+
+        <div class="control-group">
+            <label for="lineColor">Color</label>
+            <input type="color" id="lineColor" value="#888888" onchange="updateStationary()">
+        </div>
+
+        <button onclick="addSegmentRow()">+ Add Segment Row</button>
+        <button onclick="window.print()">Print / PDF</button>
+    </div>
+
+    <!-- The Paper Page -->
+    <div class="page" id="paperPage"></div>
+
+    <script>
+        function hexToRgba(hex, opacityPercent) {
+            let c = hex.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            const num = parseInt(c, 16);
+            const r = (num >> 16) & 255;
+            const g = (num >> 8) & 255;
+            const b = num & 255;
+            const alpha = opacityPercent / 100;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function getPatternCSS(patternType, colorRgba, thickness) {
+            if (patternType === 'grid1mm') {
+                return {
+                    bg: `linear-gradient(to right, ${colorRgba} ${thickness}px, transparent ${thickness}px), linear-gradient(to bottom, ${colorRgba} ${thickness}px, transparent ${thickness}px)`,
+                    size: '1mm 1mm',
+                    pos: '0 0'
+                };
+            } else if (patternType === 'grid10mm') {
+                return {
+                    bg: `linear-gradient(to right, ${colorRgba} ${thickness}px, transparent ${thickness}px), linear-gradient(to bottom, ${colorRgba} ${thickness}px, transparent ${thickness}px)`,
+                    size: '10mm 10mm',
+                    pos: '0 0'
+                };
+            } else if (patternType === 'isometric') {
+                const svgIso = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="34.64" viewBox="0 0 20 34.64"><path d="M0 0 L20 0 L10 17.32 Z M10 17.32 L20 34.64 L0 34.64 Z" stroke="${colorRgba}" stroke-width="${thickness}" fill="none"/></svg>`;
+                return {
+                    bg: `url("data:image/svg+xml;utf8,${encodeURIComponent(svgIso)}")`,
+                    size: '10mm 17.32mm',
+                    pos: '0 0'
+                };
+            } else if (patternType === 'checkered') {
+                return {
+                    bg: `linear-gradient(45deg, ${colorRgba} 25%, transparent 25%), linear-gradient(-45deg, ${colorRgba} 25%, transparent 25%), linear-gradient(45deg, transparent 75%, ${colorRgba} 75%), linear-gradient(-45deg, transparent 75%, ${colorRgba} 75%)`,
+                    size: '10mm 10mm',
+                    pos: '0 0, 0 5mm, 5mm -5mm, -5mm 0px'
+                };
+            } else if (patternType === 'handwriting') {
+                const svgLine = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="10" viewBox="0 0 100 10"><line x1="0" y1="10" x2="100" y2="10" stroke="${colorRgba}" stroke-width="${thickness}"/></svg>`;
+                return {
+                    bg: `url("data:image/svg+xml;utf8,${encodeURIComponent(svgLine)}")`,
+                    size: '100% 10mm',
+                    pos: '0 0'
+                };
+            }
+            return { bg: 'none', size: 'auto', pos: '0 0' };
+        }
+
+        function updateStationary() {
+            const layout = document.getElementById('layoutMode').value;
+            const patternTop = document.getElementById('patternTop').value;
+            const patternBottom = document.getElementById('patternBottom').value;
+            const thickness = document.getElementById('lineThickness').value;
+            const opacity = document.getElementById('lineOpacity').value;
+            const hexColor = document.getElementById('lineColor').value;
+            const page = document.getElementById('paperPage');
+            
+            document.getElementById('thicknessVal').innerText = thickness;
+            document.getElementById('opacityVal').innerText = opacity;
+            document.getElementById('bottomPatternGroup').style.display = (layout === 'split') ? 'flex' : 'none';
+
+            const existingRows = Array.from(page.querySelectorAll('.draggable-segment-row'));
+
+            page.innerHTML = '';
+            const colorRgba = hexToRgba(hexColor, opacity);
+
+            if (layout === 'full') {
+                const pane = document.createElement('div');
+                pane.className = 'split-pane';
+                const styleObj = getPatternCSS(patternTop, colorRgba, thickness);
+                pane.style.backgroundImage = styleObj.bg;
+                pane.style.backgroundSize = styleObj.size;
+                pane.style.backgroundPosition = styleObj.pos;
+                page.appendChild(pane);
+            } else if (layout === 'split') {
+                const container = document.createElement('div');
+                container.className = 'split-horizontal';
+
+                const paneTop = document.createElement('div');
+                paneTop.className = 'pane';
+                const styleTop = getPatternCSS(patternTop, colorRgba, thickness);
+                paneTop.style.backgroundImage = styleTop.bg;
+                paneTop.style.backgroundSize = styleTop.size;
+
+                const divider = document.createElement('div');
+                divider.className = 'pane-divider';
+
+                const paneBottom = document.createElement('div');
+                paneBottom.className = 'pane';
+                const styleBottom = getPatternCSS(patternBottom, colorRgba, thickness);
+                paneBottom.style.backgroundImage = styleBottom.bg;
+                paneBottom.style.backgroundSize = styleBottom.size;
+
+                container.appendChild(paneTop);
+                container.appendChild(divider);
+                container.appendChild(paneBottom);
+                page.appendChild(container);
+            }
+
+            existingRows.forEach(row => page.appendChild(row));
+        }
+
+        function createSegmentBlock(hexColor) {
+            const block = document.createElement('div');
+            block.className = 'segment-block';
+            block.style.setProperty('--seg-color', hexColor);
+            block.innerHTML = `
+                <div class="seg-h"></div>
+                <div class="seg-v1"></div>
+                <div class="seg-v2"></div>
+                <div class="seg-m"></div>
+                <div class="seg-v3"></div>
+                <div class="seg-v4"></div>
+                <div class="seg-b"></div>
+            `;
+            return block;
+        }
+
+        function addSegmentRow() {
+            const page = document.getElementById('paperPage');
+            const hexColor = document.getElementById('lineColor').value;
+
+            const rowWrapper = document.createElement('div');
+            rowWrapper.className = 'draggable-segment-row';
+            rowWrapper.style.top = '40px';
+            rowWrapper.style.left = '40px';
+
+            // Initial row starting with 6 segment blocks
+            for (let i = 0; i < 6; i++) {
+                rowWrapper.appendChild(createSegmentBlock(hexColor));
+            }
+
+            // Add resize handle on the right side for multiplying blocks on drag
+            const handle = document.createElement('div');
+            handle.className = 'resize-handle';
+            handle.innerHTML = '↔';
+            handle.onmousedown = initResize;
+            rowWrapper.appendChild(handle);
+
+            makeDraggable(rowWrapper);
+            page.appendChild(rowWrapper);
+        }
+
+        // Handle dynamic multiplying via horizontal drag resize
+        function initResize(e) {
+            e.stopPropagation();
+            const row = e.target.parentElement;
+            const hexColor = document.getElementById('lineColor').value;
+            let startX = e.clientX;
+
+            function doResize(ev) {
+                let diff = ev.clientX - startX;
+                // Every 30px dragged adds or removes a segment block dynamically
+                if (diff > 30) {
+                    row.insertBefore(createSegmentBlock(hexColor), row.lastElementChild);
+                    startX = ev.clientX;
+                } else if (diff < -30 && row.querySelectorAll('.segment-block').length > 1) {
+                    row.removeChild(row.querySelector('.segment-block'));
+                    startX = ev.clientX;
+                }
+            }
+
+            function stopResize() {
+                window.removeEventListener('mousemove', doResize);
+                window.removeEventListener('mouseup', stopResize);
+            }
+
+            window.addEventListener('mousemove', doResize);
+            window.addEventListener('mouseup', stopResize);
+        }
+
+        function makeDraggable(el) {
+            let posX = 0, posY = 0, mouseX = 0, mouseY = 0;
+            el.onmousedown = function(e) {
+                if (e.target.classList.contains('resize-handle')) return; // skip if resizing
+                e.preventDefault();
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            };
+
+            function elementDrag(e) {
+                e.preventDefault();
+                posX = mouseX - e.clientX;
+                posY = mouseY - e.clientY;
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                
+                let newTop = el.offsetTop - posY;
+                let newLeft = el.offsetLeft - posX;
+
+                const snapGrid = 10;
+                newTop = Math.round(newTop / snapGrid) * snapGrid;
+                newLeft = Math.round(newLeft / snapGrid) * snapGrid;
+
+                el.style.top = newTop + "px";
+                el.style.left = newLeft + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+
+        window.onload = updateStationary;
+    </script>
+</body>
+</html>
