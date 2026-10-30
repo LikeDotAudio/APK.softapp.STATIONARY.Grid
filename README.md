@@ -11,3 +11,7 @@ unfiled under its folder name.
 - [Delivery](Documentation/🌍Publishing/DELIVERY.md) — which image carries it and where it lands.
 
 Remote: https://github.com/LikeDotAudio/APK.softapp.STATIONARY.Grid
+
+<!-- wiki:smoke -->
+**Smoke test** — ✅ PASS 2/2 since 2026-10-30 13:34 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+<!-- /wiki:smoke -->
