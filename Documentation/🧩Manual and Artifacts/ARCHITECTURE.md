@@ -20,7 +20,7 @@ it with the "Print / PDF" button at 100 % scale; it needs nothing beside it.
 | Readme | `README.md` | What it is and the links to this wiki. |
 | Manifest | `display.json` | The launcher tile (see above). |
 | Page | `index.html` | Control bar, the A4 sheet, the page's CSS and its DOM script. |
-| Chrome colours | `index.html` `:root` | `--desk`, `--surface`, `--text`, `--border`, `--accent*`, `--on-accent`, `--danger`: the control bar and row handles by role. The sheet is paper and ink and never themed. |
+| Chrome colours | `index.html` `:root` + `/FrontEnd/shared/apk-palette.css` | `--desk`, `--bar-*`, `--danger`: the control bar and row handles by role, each reading the house palette's `--surface`, `--surface-raised`, `--text`, `--border`, `--accent*`, `--on-accent` with a literal fallback for a page opened from disk. The sheet is paper and ink and never themed. |
 | Sheet and print CSS | `index.html` | `@page` A4, the 210 × 297 mm sheet, the print rules. |
 | Controls | `index.html` | Layout, top and bottom pattern, thickness (mm), opacity, colour, Add Segment Row, Print. |
 | Patterns | `pattern.js` | `hexToRgba`, `getPatternCSS` (CSS gradients and one SVG data URI, all lengths in mm), `applyPattern` (the one place a pane gets image, size and position), `snapMm`. Classic script in the page, CommonJS under Node. |

@@ -120,3 +120,15 @@ test('display.json declares the tile and points at this page', () => {
     assert.equal(m.app, 'APK:Softapps/STATIONARY/STATIONARY.Grid/index.html');
     assert.ok(fs.existsSync(path.join(ROOT, 'index.html')));
 });
+
+/* ---- the chrome's colours ------------------------------------------------ */
+test('control bar reads the shared palette, with off-disk fallbacks', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.match(html, /<link rel="stylesheet" href="\/FrontEnd\/shared\/apk-palette\.css">/);
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    const root = css.match(/:root\s*\{([^}]*)\}/)[1];
+    for (const role of ['surface', 'surface-raised', 'text', 'border', 'accent', 'on-accent'])
+        assert.match(root, new RegExp(`var\\(--${role}, `), `--${role} not read from the palette`);
+    const chrome = css.slice(0, css.indexOf('/* The printable page container'));
+    assert.doesNotMatch(chrome.replace(/:root\s*\{[^}]*\}/, ''), /#[0-9a-f]{3,6}\b|rgba?\(0, 102/i, 'a literal chrome colour outside :root');
+});

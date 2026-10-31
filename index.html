@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Stationary - Dynamic Repeating Rows</title>
+    <!-- The house palette (WEB.Frontend-Assets), for the screen chrome only. -->
+    <link rel="stylesheet" href="/FrontEnd/shared/apk-palette.css">
     <style>
         @page {
             size: A4;
@@ -11,17 +13,19 @@
         
         /* THE SCREEN CHROME'S COLOURS, by role. Only the control bar and the row
            handles use them; the sheet itself is paper (white) and ink (the
-           colour picker), and never follows a theme -- it is what prints. */
+           colour picker), and never follows a theme -- it is what prints.
+           Each role reads the house palette (/FrontEnd/shared/apk-palette.css,
+           linked above); the value after the comma is for this page opened
+           straight from a checkout, where the shared sheet is absent. */
         :root {
-            --desk: #f4f4f4;
-            --surface: #ffffff;
-            --text: #333333;
-            --border: #cccccc;
-            --accent: #0066cc;
-            --accent-hover: #004fb3;
-            --accent-soft: rgba(0, 102, 204, 0.2);
-            --accent-strong: rgba(0, 102, 204, 0.5);
-            --on-accent: #ffffff;
+            --desk: var(--surface, #f4f4f4);
+            --bar-bg: var(--surface-raised, #ffffff);
+            --bar-text: var(--text, #333333);
+            --bar-border: var(--border, #cccccc);
+            --bar-accent: var(--accent, #0066cc);
+            --bar-accent-hover: var(--accent-hover, #004fb3);
+            --bar-on-accent: var(--on-accent, #ffffff);
+            --bar-accent-soft: var(--accent-tint, rgba(0, 102, 204, 0.2));
             --danger: #ff0000;
         }
 
@@ -39,7 +43,7 @@
             top: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: var(--surface);
+            background: var(--bar-bg);
             padding: 10px 15px;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -55,13 +59,13 @@
             gap: 2px;
             font-size: 10px;
             font-weight: bold;
-            color: var(--text);
+            color: var(--bar-text);
         }
 
         .controls select, .controls input[type="range"], .controls input[type="color"] {
             padding: 3px;
             border-radius: 4px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--bar-border);
             height: 24px;
         }
 
@@ -72,8 +76,8 @@
 
         .controls button {
             padding: 8px 10px;
-            background-color: var(--accent);
-            color: var(--on-accent);
+            background-color: var(--bar-accent);
+            color: var(--bar-on-accent);
             border: none;
             border-radius: 4px;
             cursor: pointer;
@@ -84,7 +88,7 @@
         }
 
         .controls button:hover {
-            background-color: var(--accent-hover);
+            background-color: var(--bar-accent-hover);
         }
 
         /* The printable page container with a strict 10mm inner margin */
@@ -144,7 +148,7 @@
                the first digit off the line it was snapped to. */
             gap: 5mm;
             padding: 0 4mm 0 0;
-            outline: 1px dashed var(--accent);
+            outline: 1px dashed var(--bar-accent);
             background: rgba(255, 255, 255, 0.9);
         }
 
@@ -160,19 +164,19 @@
             top: 0;
             width: 3.5mm;
             height: 100%;
-            background-color: var(--accent-soft);
+            background-color: var(--bar-accent-soft);
             cursor: ew-resize;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 8px;
-            color: var(--accent);
+            color: var(--bar-accent);
             font-weight: bold;
         }
 
         .resize-handle:hover {
-            background-color: var(--accent-strong);
-            color: var(--on-accent);
+            background-color: var(--bar-accent-hover);
+            color: var(--bar-on-accent);
         }
 
         /* Individual 7-Segment Block */
