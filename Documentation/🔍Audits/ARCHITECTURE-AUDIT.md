@@ -26,5 +26,5 @@ Printable A4 stationery: one sheet with a grid, isometric or lined pattern, plus
 Score key: 3 meets the standard · 2 minor gaps · 1 significant gaps · 0 absent / violated.
 
 ## Findings
-1. **Good: nothing to break.** Markup, style and DOM script are in `index.html`; the pure pattern functions are in `pattern.js` beside it. The page makes no request and stores nothing (the only network-looking string is the SVG XML namespace inside a data URI in `pattern.js`). Its one outside reference is the shared palette stylesheet, with fallbacks.
+1. **Good: nothing to break.** Markup, style and DOM script are in `index.html`; the pure pattern functions are in `pattern.js` beside it. The page stores nothing and requests only the shared palette stylesheet (the other network-looking string is the SVG XML namespace inside a data URI in `pattern.js`). Its one outside reference is the shared palette stylesheet, with fallbacks.
 2. **Good: the sheet is in millimetres.** `@page { size: A4; margin: 0 }`, every pattern pitch and line width in `getPatternCSS` ([`pattern.js`](../../pattern.js)), the digits and the drag snap are in `mm`, as the house rule for drawings requires.

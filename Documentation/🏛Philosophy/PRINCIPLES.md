@@ -15,7 +15,8 @@ or saved as PDF from the bench without a drawing program.
    line thickness is in mm; a digit is 5 × 10 mm and rows snap to 5 mm (`pattern.js`,
    `.segment-block` in `index.html`).
 3. **One page, nothing to build.** The app is `index.html` plus `pattern.js` beside it, with no
-   network request and no stored state. It still opens from disk.
+   stored state; the only request is the house palette for the screen chrome, and every colour
+   it supplies has a fallback, so the page still opens from disk.
 4. **What prints is the sheet and nothing else.** The control bar, the row borders and the resize
    handles are hidden in print (`@media print` in `index.html`).
 5. **Rows survive a pattern change.** `updateStationary` redraws the background and puts the
