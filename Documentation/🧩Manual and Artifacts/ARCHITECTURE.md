@@ -2,13 +2,12 @@
 
 ## Using it
 
-The folder has no `display.json`. WEB.OsApi's `project_apps()` walks the repository
-(`PODS/POD.THIN/WEB.OsApi/SRC/server.py:3924`) and, finding `index.html` as an entry marker
-(`server.py:3815`), lists the folder as an undeclared `web` project app named "STATIONARY.Grid"
-with the 🌐 icon and no stage. The node's URL is
-`/repo/PODS/POD.THIN/Softapps/STATIONARY/STATIONARY.Grid/index.html` (`server.py:3838`); the Launch
-Pad mounts it in an iframe (`PODS/POD.THIN/OS/Apps/Project/mount-project-app/mount-project-app.js:18`).
-There is no `app` or `route` key.
+The folder's `display.json` declares the tile: id `Stationary_Grid`, *Grid Paper*, 📏, group
+Utilities, subGroup Stationery, `kind: "web"`, `class: "artifact"`,
+`app: APK:Softapps/STATIONARY/STATIONARY.Grid/index.html`. WEB.OsApi's `project_apps()` reads it
+(`read_app_manifest`/`place_app` in `PODS/POD.THIN/WEB.OsApi/SRC/server.py`) and the entry becomes
+`declared: true`. It names no `stage`: stationery is not a step of the work-order pipeline, and
+`stage_key` would find no number in "Stationery". No `topic` either; the page is off the bus.
 
 To open it on its own, browse to `/APK:Softapps/STATIONARY/STATIONARY.Grid/index.html` on
 web-static or on the Storage-Portal at :8080, or open `index.html` straight from a checkout. Print
@@ -19,22 +18,26 @@ it with the "Print / PDF" button at 100 % scale; it needs nothing beside it.
 | Part | File | What it holds |
 | :-- | :-- | :-- |
 | Readme | `README.md` | What it is and the links to this wiki. |
-| Page | `index.html` | Control bar, the A4 sheet, all CSS and JS inline. |
-| Sheet and print CSS | `index.html:7` | `@page` A4, the 210 × 297 mm sheet, the print rules at `index.html:179`. |
-| Controls | `index.html:212` | Layout, top and bottom pattern, thickness, opacity, colour, Add Segment Row, Print. |
-| Patterns | `index.html:277` | `getPatternCSS`: CSS gradients and inline SVG data URIs per pattern. |
-| Redraw | `index.html:314` | `updateStationary`: builds one pane or two, keeps the segment rows. |
-| Segment rows | `index.html:368` | `createSegmentBlock`, `addSegmentRow`, `initResize`, `makeDraggable`. |
+| Manifest | `display.json` | The launcher tile (see above). |
+| Page | `index.html` | Control bar, the A4 sheet, the page's CSS and its DOM script. |
+| Chrome colours | `index.html` `:root` | `--desk`, `--surface`, `--text`, `--border`, `--accent*`, `--on-accent`, `--danger`: the control bar and row handles by role. The sheet is paper and ink and never themed. |
+| Sheet and print CSS | `index.html` | `@page` A4, the 210 × 297 mm sheet, the print rules. |
+| Controls | `index.html` | Layout, top and bottom pattern, thickness (mm), opacity, colour, Add Segment Row, Print. |
+| Patterns | `pattern.js` | `hexToRgba`, `getPatternCSS` (CSS gradients and one SVG data URI, all lengths in mm), `applyPattern` (the one place a pane gets image, size and position), `snapMm`. Classic script in the page, CommonJS under Node. |
+| Redraw | `index.html` | `updateStationary`: builds one pane or two through `applyPattern`, keeps the segment rows. |
+| Segment rows | `index.html` | `createSegmentBlock` (5 × 10 mm digit), `addSegmentRow`, `initResize`, `makeDraggable` (5 mm snap from the drag's start). |
+| Tests | `test/pattern.test.js` | `node --test`: each pattern, the snap, the full and split apply step against a fake DOM, the manifest. |
 
 ## Data flow
 
 1. **Load.** `window.onload` runs `updateStationary` (`index.html:472`) with the default controls:
-   full page, checkered, 0.5 px, 40 %, `#888888`.
+   full page, checkered, 0.15 mm, 40 %, `#888888`.
 2. **Draw.** The colour and opacity become one `rgba()` (`hexToRgba`, `index.html:266`). Each pane
-   gets that pattern as a CSS background sized in millimetres.
+   gets that pattern as a CSS background — image, size and position — sized in millimetres.
 3. **Add rows.** "+ Add Segment Row" places a row of six seven-segment outlines on the sheet.
-   Dragging its body moves it on a 10 px snap; dragging its right handle adds or removes one digit
-   per 30 px.
+   A digit is 5 × 10 mm with a 5 mm gap, one per 10 mm cell. Dragging the body moves the row on
+   a 5 mm snap measured from where the drag began; dragging its right handle adds or removes one
+   digit per 30 px of mouse travel.
 4. **Print.** "Print / PDF" calls `window.print()`; the print CSS hides the controls and the row
    chrome and keeps the sheet at A4.
 5. **Publish.** Nothing. It reads no topic, calls no endpoint and stores nothing; a reload starts

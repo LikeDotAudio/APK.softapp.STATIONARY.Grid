@@ -9,10 +9,26 @@
             margin: 0;
         }
         
+        /* THE SCREEN CHROME'S COLOURS, by role. Only the control bar and the row
+           handles use them; the sheet itself is paper (white) and ink (the
+           colour picker), and never follows a theme -- it is what prints. */
+        :root {
+            --desk: #f4f4f4;
+            --surface: #ffffff;
+            --text: #333333;
+            --border: #cccccc;
+            --accent: #0066cc;
+            --accent-hover: #004fb3;
+            --accent-soft: rgba(0, 102, 204, 0.2);
+            --accent-strong: rgba(0, 102, 204, 0.5);
+            --on-accent: #ffffff;
+            --danger: #ff0000;
+        }
+
         body {
             margin: 0;
             padding: 0;
-            background-color: #f4f4f4;
+            background-color: var(--desk);
             font-family: sans-serif;
             user-select: none;
         }
@@ -23,7 +39,7 @@
             top: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: #ffffff;
+            background: var(--surface);
             padding: 10px 15px;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -39,13 +55,13 @@
             gap: 2px;
             font-size: 10px;
             font-weight: bold;
-            color: #333;
+            color: var(--text);
         }
 
         .controls select, .controls input[type="range"], .controls input[type="color"] {
             padding: 3px;
             border-radius: 4px;
-            border: 1px solid #ccc;
+            border: 1px solid var(--border);
             height: 24px;
         }
 
@@ -56,8 +72,8 @@
 
         .controls button {
             padding: 8px 10px;
-            background-color: #0066cc;
-            color: white;
+            background-color: var(--accent);
+            color: var(--on-accent);
             border: none;
             border-radius: 4px;
             cursor: pointer;
@@ -68,7 +84,7 @@
         }
 
         .controls button:hover {
-            background-color: #004fb3;
+            background-color: var(--accent-hover);
         }
 
         /* The printable page container with a strict 10mm inner margin */
@@ -122,14 +138,18 @@
             z-index: 100;
             display: flex;
             align-items: center;
-            gap: 6px;
-            padding: 4px 18px 4px 4px;
-            border: 1px dashed #0066cc;
+            /* In mm, so the digits land on the printed grid: a 5 mm digit and a
+               5 mm gap is one digit per 10 mm cell, starting on the row's corner.
+               The chrome is an OUTLINE, which takes no room, so it cannot push
+               the first digit off the line it was snapped to. */
+            gap: 5mm;
+            padding: 0 4mm 0 0;
+            outline: 1px dashed var(--accent);
             background: rgba(255, 255, 255, 0.9);
         }
 
         .draggable-segment-row:hover {
-            border-color: #ff0000;
+            outline-color: var(--danger);
             box-shadow: 0 0 5px rgba(0,0,0,0.2);
         }
 
@@ -138,32 +158,32 @@
             position: absolute;
             right: 0;
             top: 0;
-            width: 14px;
+            width: 3.5mm;
             height: 100%;
-            background-color: rgba(0, 102, 204, 0.2);
+            background-color: var(--accent-soft);
             cursor: ew-resize;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 8px;
-            color: #0066cc;
+            color: var(--accent);
             font-weight: bold;
         }
 
         .resize-handle:hover {
-            background-color: rgba(0, 102, 204, 0.5);
-            color: #fff;
+            background-color: var(--accent-strong);
+            color: var(--on-accent);
         }
 
         /* Individual 7-Segment Block */
         .segment-block {
-            width: 24px;
-            height: 44px;
+            /* 5 mm × 10 mm: one 10 mm cell high, half a cell wide. */
+            width: 5mm;
+            height: 10mm;
             box-sizing: border-box;
             display: grid;
-            grid-template-rows: 4px 16px 4px 16px 4px;
-            grid-template-columns: 4px 16px 4px;
-            padding: 1px;
+            grid-template-rows: 1mm 3.5mm 1mm 3.5mm 1mm;
+            grid-template-columns: 1mm 3mm 1mm;
             flex-shrink: 0;
         }
 
@@ -197,7 +217,7 @@
                 page-break-inside: avoid !important;
             }
             .draggable-segment-row {
-                border-color: transparent !important;
+                outline-color: transparent !important;
                 background: transparent !important;
             }
             .resize-handle {
@@ -241,8 +261,8 @@
         </div>
 
         <div class="control-group">
-            <label for="lineThickness">Thickness (<span id="thicknessVal">0.5</span>px)</label>
-            <input type="range" id="lineThickness" min="0.2" max="2" step="0.1" value="0.5" oninput="updateStationary()">
+            <label for="lineThickness">Thickness (<span id="thicknessVal">0.15</span> mm)</label>
+            <input type="range" id="lineThickness" min="0.05" max="0.5" step="0.05" value="0.15" oninput="updateStationary()">
         </div>
 
         <div class="control-group">
@@ -262,55 +282,8 @@
     <!-- The Paper Page -->
     <div class="page" id="paperPage"></div>
 
+    <script src="pattern.js"></script>
     <script>
-        function hexToRgba(hex, opacityPercent) {
-            let c = hex.replace('#', '');
-            if (c.length === 3) c = c.split('').map(x => x + x).join('');
-            const num = parseInt(c, 16);
-            const r = (num >> 16) & 255;
-            const g = (num >> 8) & 255;
-            const b = num & 255;
-            const alpha = opacityPercent / 100;
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        function getPatternCSS(patternType, colorRgba, thickness) {
-            if (patternType === 'grid1mm') {
-                return {
-                    bg: `linear-gradient(to right, ${colorRgba} ${thickness}px, transparent ${thickness}px), linear-gradient(to bottom, ${colorRgba} ${thickness}px, transparent ${thickness}px)`,
-                    size: '1mm 1mm',
-                    pos: '0 0'
-                };
-            } else if (patternType === 'grid10mm') {
-                return {
-                    bg: `linear-gradient(to right, ${colorRgba} ${thickness}px, transparent ${thickness}px), linear-gradient(to bottom, ${colorRgba} ${thickness}px, transparent ${thickness}px)`,
-                    size: '10mm 10mm',
-                    pos: '0 0'
-                };
-            } else if (patternType === 'isometric') {
-                const svgIso = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="34.64" viewBox="0 0 20 34.64"><path d="M0 0 L20 0 L10 17.32 Z M10 17.32 L20 34.64 L0 34.64 Z" stroke="${colorRgba}" stroke-width="${thickness}" fill="none"/></svg>`;
-                return {
-                    bg: `url("data:image/svg+xml;utf8,${encodeURIComponent(svgIso)}")`,
-                    size: '10mm 17.32mm',
-                    pos: '0 0'
-                };
-            } else if (patternType === 'checkered') {
-                return {
-                    bg: `linear-gradient(45deg, ${colorRgba} 25%, transparent 25%), linear-gradient(-45deg, ${colorRgba} 25%, transparent 25%), linear-gradient(45deg, transparent 75%, ${colorRgba} 75%), linear-gradient(-45deg, transparent 75%, ${colorRgba} 75%)`,
-                    size: '10mm 10mm',
-                    pos: '0 0, 0 5mm, 5mm -5mm, -5mm 0px'
-                };
-            } else if (patternType === 'handwriting') {
-                const svgLine = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="10" viewBox="0 0 100 10"><line x1="0" y1="10" x2="100" y2="10" stroke="${colorRgba}" stroke-width="${thickness}"/></svg>`;
-                return {
-                    bg: `url("data:image/svg+xml;utf8,${encodeURIComponent(svgLine)}")`,
-                    size: '100% 10mm',
-                    pos: '0 0'
-                };
-            }
-            return { bg: 'none', size: 'auto', pos: '0 0' };
-        }
-
         function updateStationary() {
             const layout = document.getElementById('layoutMode').value;
             const patternTop = document.getElementById('patternTop').value;
@@ -332,10 +305,7 @@
             if (layout === 'full') {
                 const pane = document.createElement('div');
                 pane.className = 'split-pane';
-                const styleObj = getPatternCSS(patternTop, colorRgba, thickness);
-                pane.style.backgroundImage = styleObj.bg;
-                pane.style.backgroundSize = styleObj.size;
-                pane.style.backgroundPosition = styleObj.pos;
+                applyPattern(pane, getPatternCSS(patternTop, colorRgba, thickness));
                 page.appendChild(pane);
             } else if (layout === 'split') {
                 const container = document.createElement('div');
@@ -343,18 +313,14 @@
 
                 const paneTop = document.createElement('div');
                 paneTop.className = 'pane';
-                const styleTop = getPatternCSS(patternTop, colorRgba, thickness);
-                paneTop.style.backgroundImage = styleTop.bg;
-                paneTop.style.backgroundSize = styleTop.size;
+                applyPattern(paneTop, getPatternCSS(patternTop, colorRgba, thickness));
 
                 const divider = document.createElement('div');
                 divider.className = 'pane-divider';
 
                 const paneBottom = document.createElement('div');
                 paneBottom.className = 'pane';
-                const styleBottom = getPatternCSS(patternBottom, colorRgba, thickness);
-                paneBottom.style.backgroundImage = styleBottom.bg;
-                paneBottom.style.backgroundSize = styleBottom.size;
+                applyPattern(paneBottom, getPatternCSS(patternBottom, colorRgba, thickness));
 
                 container.appendChild(paneTop);
                 container.appendChild(divider);
@@ -387,8 +353,8 @@
 
             const rowWrapper = document.createElement('div');
             rowWrapper.className = 'draggable-segment-row';
-            rowWrapper.style.top = '40px';
-            rowWrapper.style.left = '40px';
+            rowWrapper.style.top = '10mm';
+            rowWrapper.style.left = '10mm';
 
             // Initial row starting with 6 segment blocks
             for (let i = 0; i < 6; i++) {
@@ -435,32 +401,29 @@
         }
 
         function makeDraggable(el) {
-            let posX = 0, posY = 0, mouseX = 0, mouseY = 0;
+            /* Measured from where the drag STARTED, not from the last event: with a
+               5 mm snap, a 1 px step re-rounded to the same place every time and a
+               slow drag never moved the row. */
+            let startX = 0, startY = 0, startTop = 0, startLeft = 0;
             el.onmousedown = function(e) {
                 if (e.target.classList.contains('resize-handle')) return; // skip if resizing
                 e.preventDefault();
-                mouseX = e.clientX;
-                mouseY = e.clientY;
+                startX = e.clientX;
+                startY = e.clientY;
+                startTop = el.offsetTop;
+                startLeft = el.offsetLeft;
                 document.onmouseup = closeDragElement;
                 document.onmousemove = elementDrag;
             };
 
             function elementDrag(e) {
                 e.preventDefault();
-                posX = mouseX - e.clientX;
-                posY = mouseY - e.clientY;
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-                
-                let newTop = el.offsetTop - posY;
-                let newLeft = el.offsetLeft - posX;
+                const newTop = startTop + (e.clientY - startY);
+                const newLeft = startLeft + (e.clientX - startX);
 
-                const snapGrid = 10;
-                newTop = Math.round(newTop / snapGrid) * snapGrid;
-                newLeft = Math.round(newLeft / snapGrid) * snapGrid;
-
-                el.style.top = newTop + "px";
-                el.style.left = newLeft + "px";
+                // On the paper's millimetres, not the screen's pixels (pattern.js).
+                el.style.top = snapMm(newTop) + "mm";
+                el.style.left = snapMm(newLeft) + "mm";
             }
 
             function closeDragElement() {

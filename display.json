@@ -1,0 +1,12 @@
+{
+  "id": "Stationary_Grid",
+  "name": "Grid Paper",
+  "icon": "📏",
+  "group": "Utilities",
+  "subGroup": "Stationery",
+  "kind": "web",
+  "class": "artifact",
+  "app": "APK:Softapps/STATIONARY/STATIONARY.Grid/index.html",
+  "description": "Printable A4 stationery: a checkered, 10 mm, 1 mm, isometric or handwriting-lined sheet, whole or split in two, in any line colour, thickness and opacity, with draggable rows of blank seven-segment digits on a 5 mm snap. Everything is in millimetres so it prints true. One static page, no build, nothing on the bus.",
+  "autostart": false
+}
