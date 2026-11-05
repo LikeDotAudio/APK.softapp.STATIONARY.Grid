@@ -208,8 +208,9 @@
                 padding: 0;
                 background-color: #ffffff;
             }
-            .controls {
-                display: none !important;
+            .controls,
+            #apk-softapp-help, #apk-softapp-help-btn, #apk-softapp-problems {
+                display: none !important;   /* the SDK's ? button and cards never print */
             }
             .page {
                 margin: 0 !important;
@@ -286,6 +287,8 @@
     <!-- The Paper Page -->
     <div class="page" id="paperPage"></div>
 
+    <script src="./vendor/apk-contracts/apk-contracts.global.js"></script>
+    <script src="./vendor/apk-softapp/apk-softapp.js"></script>
     <script src="pattern.js"></script>
     <script>
         function updateStationary() {
@@ -437,6 +440,27 @@
         }
 
         window.onload = updateStationary;
+
+        if (window.APKSoftapp) APKSoftapp.describe({
+            name: 'Grid Paper',
+            does: 'Draws one printable A4 sheet of stationery in millimetres: checkered, 10 mm, 1 mm, isometric or handwriting lines, whole or split in halves, with optional seven-segment digit rows.',
+            inputs: [
+                { name: 'Sheet settings', from: 'the controls bar (layout, styles, thickness, opacity, colour) — nothing is loaded or fetched' }
+            ],
+            outputs: [
+                { name: 'Printed sheet / PDF', to: 'the browser print dialog (Print / PDF) — one A4 page, controls hidden' }
+            ],
+            controls: [
+                { name: 'Layout', how: 'select — single full page or split half & half (shows Bottom Style)' },
+                { name: 'Top / Main Style, Bottom Style', how: 'select — the pattern of each half' },
+                { name: 'Thickness, Opacity', how: 'sliders — line weight in mm and line opacity' },
+                { name: 'Color', how: 'colour picker — line and digit colour' },
+                { name: '+ Add Segment Row', how: 'button — adds a draggable row of blank seven-segment digits' },
+                { name: 'Segment row', how: 'drag to move (snaps to 5 mm); drag its right handle to add/remove digits' },
+                { name: 'Print / PDF', how: 'button — opens the print dialog for the one A4 page' }
+            ],
+            problems: ['unsupported_browser', 'script_error']
+        });
     </script>
 </body>
 </html>
