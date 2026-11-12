@@ -4,13 +4,14 @@ Is `STATIONARY.Grid` deployed? Written by `.apk.scripts/smoke.py` from the modul
 
 ← [Wiki home](../README.md)
 
-**✅ PASS** — 2/2 checks, since 2026-10-30 13:34 EDT
+**❌ FAIL** — 2/3 checks, since 2026-11-12 00:16 EST
 
 | Check | Target | Result | Detail |
 |---|---|---|---|
-| pushed | [APK.softapp.STATIONARY.Grid](https://github.com/LikeDotAudio/APK.softapp.STATIONARY.Grid.git) | ✅ | HEAD is on origin |
+| pushed | [APK.softapp.STATIONARY.Grid](https://github.com/LikeDotAudio/APK.softapp.STATIONARY.Grid.git) | ❌ | 1 commit(s) not pushed |
 | web | [index.html](https://apk.audio/APK%3ASoftapps/STATIONARY/STATIONARY.Grid/index.html) | ✅ | HTTP 200 |
+| app | `OS/Grid Paper` → `PODS/POD.THIN/Softapps/STATIONARY/STATIONARY.Grid/index.html` | ✅ | present |
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/STATIONARY/STATIONARY.Grid`
 
-<!-- smoke:sig 7dea61c08e30 since 2026-10-30 13:34 EDT -->
+<!-- smoke:sig 2ca16217a717 since 2026-11-12 00:16 EST -->
