@@ -31,5 +31,14 @@ STATIONARY.Grid is a softapp tile in the APK:OS Launch Pad, served from the web-
 - **Digits, snap and line thickness in millimetres** — a digit is 5 × 10 mm (segments 1 mm thick) with a 5 mm gap, one per 10 mm cell; rows start at 10 mm and snap to 5 mm measured from the drag's start (a slow drag used to re-round to the same spot and never move); row chrome is an outline so it takes no room; the thickness slider is 0.05–0.5 mm. The handwriting line is now a gradient across the full width (the stretched 100-unit SVG kept its aspect and drew 100 mm of a 190 mm row). Verified by `node --test` (sizes and units asserted).
 - **Control bar on the shared theme tokens** — `index.html` links `/FrontEnd/shared/apk-palette.css` (WEB.Frontend-Assets, foundation W09); the chrome roles `--desk`/`--bar-*` read its `--surface`, `--surface-raised`, `--text`, `--border`, `--accent`, `--accent-hover`, `--accent-tint`, `--on-accent`, with the old literals as fallbacks for a page opened from a checkout. The sheet (paper and ink) is deliberately not themed. Asserted by the palette case in `node --test` (16/16). Live after `up-stack.sh WEB.Frontend-Assets`.
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`72becd3`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`2181bda`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`a68bc0d`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`69a6f09`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
