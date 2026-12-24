@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | STATIONARY.Grid architecture |
+| [INTERFACES.md](INTERFACES.md) | APK.softapp.STATIONARY.Grid — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — STATIONARY.Grid |
 <!-- /wiki:index -->
