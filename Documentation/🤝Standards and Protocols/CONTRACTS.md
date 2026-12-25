@@ -43,3 +43,23 @@ The SDK draws the `?` help button (F1) from this.
 ## Units and standards
 
 ISO 216 A4; millimetres throughout; CSS pixel = 1/96 inch.
+
+## Page elements and styling contract
+
+| Name | Use | Kept by |
+|---|---|---|
+| `#layoutMode` (`full`, `split`), `#patternTop`, `#patternBottom` (`checkered`, `grid10mm`, `grid1mm`, `isometric`, `handwriting`) | layout and pattern | `index.html:240-265` |
+| `#lineThickness` 0.05-0.5 step 0.05, default 0.15; `#lineOpacity` 10-100 step 5, default 40; `#lineColor`, default `#888888` | line settings | `index.html:270-280` |
+| `#thicknessVal`, `#opacityVal`, `#bottomPatternGroup`, `#paperPage` | read and written by `updateStationary()` | `index.html:294-305` |
+| CSS property `--seg-color` | colour of one digit block, set when the block is made | `index.html:194-200`, `:344` |
+| Global functions `updateStationary`, `addSegmentRow` | called from the `on...` attributes; `test/pattern.test.js` calls `updateStationary` | `index.html:294`, `:357` |
+
+Segment rows stay on the sheet when the layout or a pattern changes (`index.html:307`, `:338`). A new colour changes the lines at once; digit rows already placed keep their colour. Nothing is stored: a reload clears the sheet.
+
+## Audit coverage
+
+Line-by-line audit, 2026-12-24.
+
+Files read: `index.html`, `pattern.js`, `test/pattern.test.js`, `display.json`, `README.md`.
+
+First-party files not read: none. The `vendor/` copies (generated or third-party code): `vendor/apk-contracts/`, `vendor/apk-softapp/` were not read, so the SDK behaviour named above is not audited here. Other `Documentation/` pages are not part of this audit.
