@@ -31,3 +31,4 @@ or saved as PDF from the bench without a drawing program.
 - **A colour change does not reach existing rows.** Each digit takes the colour at the moment it
   is made (`createSegmentBlock`); `updateStationary` re-adds old rows without recolouring them.
 - **Mouse only.** Dragging and resizing use `onmousedown` and `mousemove`; there is no touch or pointer handling, and the page has no viewport meta tag.
+- **No way to delete one row, and nothing is stored.** A reload clears every row.

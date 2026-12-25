@@ -7,7 +7,8 @@ How to use it and how it is built.
 <!-- wiki:index -->
 | Page | What |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | STATIONARY.Grid architecture |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture: STATIONARY.Grid |
 | [INTERFACES.md](INTERFACES.md) | APK.softapp.STATIONARY.Grid — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | Manual: Grid Paper |
 | [SMOKE.md](SMOKE.md) | Smoke test — STATIONARY.Grid |
 <!-- /wiki:index -->
